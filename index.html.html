@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Yasmine — From Mazen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            burgundy: '#5A1624',
+            burgundyDeep: '#3B0C16',
+            burgundyRose: '#8B3A4B',
+            ivory: '#F6ECEE',
+            goldSoft: '#D8B48A',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #5A1624;
+      color: #F6ECEE;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      overflow-x: hidden;
+    }
+
+    /* Subtle editorial grain overlay */
+    .editorial-bg {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(139, 58, 75, 0.35), transparent 55%),
+        radial-gradient(circle at 85% 80%, rgba(216, 180, 138, 0.08), transparent 45%),
+        linear-gradient(180deg, #5A1624 0%, #48101C 55%, #370B14 100%);
+    }
+
+    /* Envelope flap animation */
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    .envelope-open .envelope-flap {
+      transform: rotateX(175deg);
+      opacity: 0.25;
+    }
+
+    /* Interactive 3D envelope + sliding letter */
+    .envelope-stage {
+      perspective: 1200px;
+    }
+
+    .envelope-shell {
+      position: relative;
+      transform-style: preserve-3d;
+      cursor: pointer;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-shell:hover:not(.is-opened) {
+      transform: translateY(-4px);
+    }
+
+    .envelope-top-flap {
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 30;
+    }
+
+    .envelope-shell.is-opened .envelope-top-flap {
+      transform: rotateX(180deg);
+      z-index: 5;
+    }
+
+    .envelope-wax-seal {
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .envelope-shell.is-opened .envelope-wax-seal {
+      opacity: 0;
+      transform: scale(0.75);
+      pointer-events: none;
+    }
+
+    .envelope-letter-sheet {
+      transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s, opacity 0.7s ease 0.35s;
+    }
+
+    .envelope-shell.is-opened .envelope-letter-sheet {
+      transform: translateY(-18%);
+    }
+
+    /* Floating ambient particles */
+    @keyframes floatPetal {
+      0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.55;
+      }
+      85% {
+        opacity: 0.4;
+      }
+      100% {
+        transform: translate3d(var(--drift, 40px), 108vh, 0) rotate(var(--spin, 220deg));
+        opacity: 0;
+      }
+    }
+
+    .petal {
+      position: fixed;
+      top: -12vh;
+      pointer-events: none;
+      z-index: 5;
+      animation: floatPetal var(--duration, 14s) linear var(--delay, 0s) infinite;
+      will-change: transform, opacity;
+    }
+
+    /* Letter reveal transition */
+    .letter-reveal {
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-hidden {
+      opacity: 0;
+      transform: translateY(24px);
+      pointer-events: none;
+      max-height: 0;
+      overflow: hidden;
+    }
+
+    .letter-visible {
+      opacity: 1;
+      transform: translateY(0);
+      max-height: 4000px;
+    }
+
+    /* Christmas tree twinkle & interactive gifts */
+    @keyframes treeTwinkle {
+      0%, 100% {
+        opacity: 0.45;
+        transform: scale(0.85);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.25);
+      }
+    }
+
+    .tree-light {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: treeTwinkle 2.2s ease-in-out infinite;
+    }
+
+    .gift-btn {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+      transform-origin: top center;
+    }
+
+    .gift-btn:hover {
+      transform: translateY(2px) rotate(-3deg) scale(1.06);
+      filter: drop-shadow(0 8px 16px rgba(216, 180, 138, 0.4));
+    }
+
+    .gift-btn.is-opened {
+      filter: drop-shadow(0 0 12px rgba(245, 223, 181, 0.65));
+    }
+
+    /* Question box shimmer & Yes celebration */
+    @keyframes questionGlow {
+      0%, 100% {
+        box-shadow: 0 16px 46px rgba(0, 0, 0, 0.42), 0 0 0 0 rgba(216, 180, 138, 0.18);
+      }
+      50% {
+        box-shadow: 0 18px 54px rgba(0, 0, 0, 0.5), 0 0 28px rgba(216, 180, 138, 0.28);
+      }
+    }
+
+    .question-card-fancy {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(216, 180, 138, 0.16), transparent 62%),
+        linear-gradient(160deg, rgba(68, 14, 26, 0.94), rgba(42, 7, 14, 0.96));
+      animation: questionGlow 3.6s ease-in-out infinite;
+    }
+
+    .question-card-fancy.is-accepted {
+      border-color: rgba(245, 223, 181, 0.85);
+      box-shadow: 0 0 42px rgba(216, 180, 138, 0.42), 0 20px 55px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Bravo Franco badge & fireworks */
+    @keyframes bravoPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -35%) scale(0.55);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(-50%, -55%) scale(1.08);
+      }
+      75% {
+        opacity: 1;
+        transform: translate(-50%, -68%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -88%) scale(0.92);
+      }
+    }
+
+    .bravo-franco-badge {
+      position: fixed;
+      left: 50%;
+      top: 42%;
+      z-index: 75;
+      pointer-events: none;
+      padding: 0.65rem 1.75rem;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(245, 223, 181, 0.9);
+      background: linear-gradient(135deg, rgba(90, 22, 36, 0.96), rgba(59, 12, 22, 0.98));
+      color: #FFF2D6;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.85rem, 5vw, 3rem);
+      letter-spacing: 0.14em;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6), 0 0 36px rgba(216, 180, 138, 0.55);
+      animation: bravoPop 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Tree keepsake date shimmer */
+    @keyframes dateAura {
+      0%, 100% {
+        text-shadow: 0 0 12px rgba(216, 180, 138, 0.25);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35), 0 0 0 0 rgba(216, 180, 138, 0.14);
+      }
+      50% {
+        text-shadow: 0 0 22px rgba(245, 223, 181, 0.65);
+        box-shadow: 0 14px 44px rgba(0, 0, 0, 0.45), 0 0 26px rgba(216, 180, 138, 0.26);
+      }
+    }
+
+    .keepsake-date-card {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(216, 180, 138, 0.18), transparent 65%),
+        linear-gradient(155deg, rgba(64, 13, 25, 0.92), rgba(40, 7, 14, 0.95));
+      animation: dateAura 4s ease-in-out infinite;
+    }
+
+    @keyframes bulbBlink {
+      0%, 100% {
+        opacity: 0.35;
+        transform: scale(0.85);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.25);
+      }
+    }
+
+    .string-bulb {
+      animation: bulbBlink 2.1s ease-in-out infinite;
+    }
+
+    /* Entry passcode gate */
+    @keyframes gateShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .gate-shake {
+      animation: gateShake 0.42s ease;
+    }
+
+    #site-gate-overlay.is-unlocked {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+    }
+
+    /* Print / Card Export Styles */
+    @media print {
+      body {
+        background: #5A1624 !important;
+        color: #F6ECEE !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print,
+      #ambient-layer,
+      #toast-banner {
+        display: none !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border-color: rgba(216, 180, 138, 0.65) !important;
+        margin: 0 auto !important;
+        max-width: 100% !important;
+        padding: 2.5rem !important;
+      }
+    }
+  </style>
+</head>
+<body class="editorial-bg min-h-screen selection:bg-[#8B3A4B] selection:text-[#F6ECEE]">
+  <!-- Password Entry Gate -->
+  <div
+    id="site-gate-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="site-gate-title"
+    class="no-print fixed inset-0 z-[90] editorial-bg flex items-center justify-center px-4 py-8 transition-all duration-700 ease-out"
+  >
+    <div
+      id="site-gate-card"
+      class="question-card-fancy relative w-full max-w-md rounded-3xl border border-[#D8B48A]/55 px-7 py-10 sm:px-9 text-center shadow-[0_32px_100px_rgba(0,0,0,0.65)]"
+    >
+      <div class="pointer-events-none absolute inset-3 rounded-2xl border border-[#D8B48A]/20" aria-hidden="true"></div>
+      <p class="relative font-sans text-[10px] tracking-[0.34em] uppercase text-[#D8B48A] mb-2">
+        Private Access
+      </p>
+      <h2 id="site-gate-title" class="relative text-4xl sm:text-5xl text-[#F6ECEE] font-normal">
+        For Yasmine
+      </h2>
+      <div class="relative w-20 h-px bg-gradient-to-r from-transparent via-[#D8B48A] to-transparent mx-auto my-5"></div>
+      <p class="relative italic text-lg sm:text-xl text-[#F6ECEE]/85 mb-6">
+        Enter the password to unlock this keepsake.
+      </p>
+
+      <form id="site-gate-form" class="relative space-y-4">
+        <input
+          id="site-gate-input"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Password"
+          aria-label="Enter site password"
+          class="w-full rounded-2xl border border-[#D8B48A]/45 bg-[#2B070F]/90 px-4 py-3 text-center font-sans text-sm tracking-[0.22em] text-[#F6ECEE] placeholder:text-[#F6ECEE]/45 focus:outline-none focus:border-[#F5DFB5]"
+        />
+        <button
+          type="submit"
+          class="w-full py-3 rounded-full bg-gradient-to-r from-[#8B3A4B] via-[#A6485D] to-[#8B3A4B] hover:brightness-110 border border-[#F5DFB5]/70 text-[#F6ECEE] font-sans text-xs tracking-[0.26em] uppercase shadow-lg transition-all cursor-pointer"
+        >
+          Unlock
+        </button>
+      </form>
+
+      <p
+        id="site-gate-error"
+        role="alert"
+        aria-live="polite"
+        class="relative mt-4 font-sans text-xs tracking-wider text-[#F5DFB5] min-h-[1.25rem]"
+      ></p>
+    </div>
+  </div>
+
+  <!-- Ambient Floating Petals & Sparkles Layer -->
+  <div id="ambient-layer" aria-hidden="true"></div>
+
+  <!-- Copy Confirmation Toast -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-[#370B14]/95 border border-[#D8B48A]/50 text-[#F6ECEE] font-sans text-xs tracking-wider uppercase shadow-2xl transition-all duration-300 opacity-0 translate-y-4 pointer-events-none"
+  >
+    Message copied to clipboard
+  </div>
+
+  <!-- Top Editorial Bar -->
+  <header class="no-print relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-8 pt-6 pb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#D8B48A]/20">
+    <a href="#top" class="text-xs sm:text-sm tracking-[0.28em] uppercase font-sans text-[#D8B48A] hover:text-[#F6ECEE] transition-colors">
+      Mazen &middot; Yasmine
+    </a>
+
+    <nav class="flex items-center gap-2 sm:gap-3 font-sans text-xs">
+      <button
+        id="toggle-ambient-btn"
+        type="button"
+        aria-pressed="true"
+        class="px-3.5 py-2 rounded-full border border-[#D8B48A]/35 bg-[#3B0C16]/60 text-[#F6ECEE]/90 hover:border-[#D8B48A] hover:text-[#D8B48A] transition-all cursor-pointer"
+      >
+        Motion: On
+      </button>
+      <a
+        href="#letter-section"
+        id="nav-read-link"
+        class="px-3.5 py-2 rounded-full border border-[#D8B48A]/35 text-[#F6ECEE]/90 hover:border-[#D8B48A] hover:text-[#D8B48A] transition-all"
+      >
+        Read Letter
+      </a>
+    </nav>
+  </header>
+
+  <main id="top" class="relative z-10 w-full max-w-3xl mx-auto px-4 sm:px-8 py-12 sm:py-20">
+    <!-- Hero Section -->
+    <section class="text-center mb-12 sm:mb-16">
+      <p class="font-sans text-[11px] sm:text-xs tracking-[0.35em] uppercase text-[#D8B48A]/90 mb-4">
+        A Private Keepsake
+      </p>
+      <h1 class="text-5xl sm:text-7xl font-normal tracking-tight text-[#F6ECEE] leading-tight">
+        For Yasmine
+      </h1>
+      <div class="w-24 h-px bg-gradient-to-r from-transparent via-[#D8B48A] to-transparent mx-auto my-6"></div>
+      <p class="italic text-lg sm:text-2xl text-[#F6ECEE]/80 max-w-xl mx-auto leading-relaxed">
+        Some feelings wait patiently until the moment they can finally breathe.
+      </p>
+
+      <!-- New Year Countdown -->
+      <div
+        id="new-year-countdown"
+        aria-label="Countdown to the New Year"
+        class="no-print mt-6 inline-flex flex-col items-center rounded-2xl border border-[#D8B48A]/35 bg-[#320912]/75 px-5 py-3.5 shadow-lg"
+      >
+        <span class="font-sans text-[10px] tracking-[0.28em] uppercase text-[#D8B48A] mb-2">
+          Until New Year
+        </span>
+        <div class="flex items-center gap-3 sm:gap-4 font-sans text-[#F6ECEE]">
+          <div class="text-center">
+            <div id="cd-days" class="text-lg sm:text-xl font-medium text-[#F5DFB5]">00</div>
+            <div class="text-[9px] tracking-[0.2em] uppercase text-[#F6ECEE]/65">Days</div>
+          </div>
+          <span class="text-[#D8B48A]/50">:</span>
+          <div class="text-center">
+            <div id="cd-hours" class="text-lg sm:text-xl font-medium text-[#F5DFB5]">00</div>
+            <div class="text-[9px] tracking-[0.2em] uppercase text-[#F6ECEE]/65">Hours</div>
+          </div>
+          <span class="text-[#D8B48A]/50">:</span>
+          <div class="text-center">
+            <div id="cd-minutes" class="text-lg sm:text-xl font-medium text-[#F5DFB5]">00</div>
+            <div class="text-[9px] tracking-[0.2em] uppercase text-[#F6ECEE]/65">Min</div>
+          </div>
+          <span class="text-[#D8B48A]/50">:</span>
+          <div class="text-center">
+            <div id="cd-seconds" class="text-lg sm:text-xl font-medium text-[#F5DFB5]">00</div>
+            <div class="text-[9px] tracking-[0.2em] uppercase text-[#F6ECEE]/65">Sec</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Envelope / Reveal Trigger -->
+      <div class="no-print mt-10 flex flex-col items-center envelope-stage">
+        <!-- Readiness Prompt Above the Envelope -->
+        <div
+          id="envelope-gate-box"
+          class="question-card-fancy w-full max-w-md mb-6 rounded-3xl border border-[#D8B48A]/45 px-5 py-5 text-center overflow-hidden"
+        >
+          <p class="font-sans text-[10px] tracking-[0.3em] uppercase text-[#D8B48A] mb-1.5">
+            Before You Open
+          </p>
+          <p class="italic text-xl sm:text-2xl text-[#F6ECEE] leading-relaxed">
+            Are you ready for this? Because every word in this letter comes from the depths of my heart.
+          </p>
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-3 font-sans text-xs tracking-[0.22em] uppercase">
+            <button
+              id="envelope-yes-btn"
+              type="button"
+              class="px-6 py-2 rounded-full bg-gradient-to-r from-[#8B3A4B] via-[#A6485D] to-[#8B3A4B] hover:brightness-110 border border-[#F5DFB5]/70 text-[#F6ECEE] transition-all cursor-pointer"
+            >
+              Yes
+            </button>
+            <button
+              id="envelope-no-btn"
+              type="button"
+              class="px-5 py-2 rounded-full border border-[#D8B48A]/35 bg-[#320912]/80 hover:border-[#D8B48A] text-[#F6ECEE]/85 transition-all cursor-pointer"
+            >
+              No
+            </button>
+          </div>
+          <p
+            id="envelope-gate-reply"
+            role="status"
+            aria-live="polite"
+            class="mt-3 italic text-base text-[#F5DFB5] min-h-[1.25rem]"
+          >
+            Choose Yes to unlock the envelope.
+          </p>
+        </div>
+
+        <div
+          id="envelope-card"
+          role="button"
+          tabindex="0"
+          aria-expanded="false"
+          aria-label="Open envelope to read Mazen's letter to Yasmine"
+          class="envelope-shell relative w-full max-w-md rounded-2xl border border-[#D8B48A]/45 bg-[#320912] shadow-[0_28px_80px_rgba(0,0,0,0.55)] overflow-visible pt-10 px-4 pb-5 sm:px-6 sm:pb-6"
+        >
+          <!-- Top Triangular Flap -->
+          <div
+            class="envelope-top-flap absolute inset-x-0 top-0 h-32 sm:h-36 rounded-t-2xl border-t border-x border-[#D8B48A]/50 bg-gradient-to-b from-[#6B1D2E] to-[#4A111D] shadow-lg"
+            style="clip-path: polygon(0 0, 100% 0, 50% 100%);"
+            aria-hidden="true"
+          ></div>
+
+          <!-- Wax Seal Button -->
+          <div
+            class="envelope-wax-seal absolute left-1/2 top-20 sm:top-24 -translate-x-1/2 -translate-y-1/2 z-40 w-16 h-16 rounded-full border-2 border-[#D8B48A]/80 bg-[#5A1624] shadow-[0_10px_25px_rgba(0,0,0,0.5)] flex items-center justify-center"
+            aria-hidden="true"
+          >
+            <svg class="w-7 h-7 text-[#D8B48A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35">
+              <path d="M12 20.5s-7-4.35-9.33-8.28C.8 9.07 2.62 4.5 6.9 4.5c2.17 0 3.74 1.15 5.1 2.75 1.36-1.6 2.93-2.75 5.1-2.75 4.28 0 6.1 4.57 4.23 7.72C19 16.15 12 20.5 12 20.5z" />
+            </svg>
+          </div>
+
+          <!-- Letter Tucked Inside Envelope -->
+          <div class="envelope-letter-sheet relative z-10 rounded-xl border border-[#D8B48A]/40 bg-[#F6ECEE] text-[#3B0C16] px-5 py-6 sm:px-7 sm:py-7 shadow-xl text-left">
+            <div class="flex items-center justify-between border-b border-[#5A1624]/20 pb-2 mb-3">
+              <span class="font-sans text-[10px] tracking-[0.26em] uppercase text-[#5A1624]/80">For Yasmine</span>
+              <span class="italic text-xs text-[#8B3A4B]">&mdash; Mazen</span>
+            </div>
+            <p class="text-base sm:text-lg leading-relaxed line-clamp-4 text-[#3B0C16]/90">
+              The words I'm about to say have been bottled up inside me for a long time and have really worn me down. I feel like this is the right time to express everything I have inside me...
+            </p>
+            <p class="mt-3 font-sans text-[10px] tracking-[0.22em] uppercase text-[#5A1624] font-medium">
+              Tap envelope to open full letter
+            </p>
+          </div>
+
+          <!-- Lower Pocket Flaps -->
+          <div
+            class="pointer-events-none relative z-20 -mt-12 rounded-b-xl border border-[#D8B48A]/35 bg-gradient-to-t from-[#3B0C16] to-[#4E1320] px-5 py-4 flex items-center justify-between"
+          >
+            <span class="font-sans text-[10px] tracking-[0.25em] uppercase text-[#D8B48A]">Sealed Envelope</span>
+            <span class="italic text-sm text-[#F6ECEE]/85">Click to open</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Letter Card -->
+    <section id="letter-section" class="scroll-mt-10">
+      <article
+        id="letter-card"
+        class="print-card letter-reveal letter-hidden relative rounded-3xl border border-[#D8B48A]/45 bg-[#440E1A]/90 shadow-[0_30px_90px_rgba(0,0,0,0.5)] px-6 py-10 sm:px-14 sm:py-16"
+      >
+        <!-- Corner Ornaments -->
+        <div class="pointer-events-none absolute inset-3 sm:inset-4 rounded-2xl border border-[#D8B48A]/20" aria-hidden="true"></div>
+
+        <!-- Card Header -->
+        <div class="relative flex items-center justify-between border-b border-[#D8B48A]/25 pb-5 mb-8">
+          <div>
+            <p class="font-sans text-[10px] tracking-[0.3em] uppercase text-[#D8B48A]">
+              Editorial Note
+            </p>
+            <h2 class="text-2xl sm:text-3xl text-[#F6ECEE] mt-1">
+              For Yasmine
+            </h2>
+          </div>
+          <span class="hidden sm:inline-block font-sans text-xs tracking-[0.22em] uppercase text-[#D8B48A]/80">
+            Burgundy Edition
+          </span>
+        </div>
+
+        <!-- Verbatim Message (do not alter a single word) -->
+        <div class="relative text-[1.25rem] sm:text-[1.5rem] leading-[1.9] sm:leading-[2.05] text-[#F6ECEE] tracking-[0.01em] whitespace-pre-line">
+          <p id="verbatim-message">The words I'm about to say have been bottled up inside me for a long time and have really worn me down. I feel like this is the right time to express everything I have inside me. The first time I met you, I was 17 years old, and I was far away from you, not even close to you. But from the moment I came to Egypt and got closer to you, I truly loved you from the bottom of my heart. Every time you gave me a chance, even if it was a small one, to see you, my eyes would light up just at the thought of seeing you that day. And when I saw you happy with me, I felt like I was flying with joy. I may have never loved anything more than myself, but you broke that and made me love you more than my own soul, not just more than myself. I started trying to do anything to make you happy because when you’re happy, I feel like I’m flying with joy, and I would be ready to give my life for you. Now, it has been a year since our friendship began, and we are entering a new year, so I wanted to tell you that you are the dearest and sweetest thing my eyes have ever seen. I wish you the best, whether you are with me or someone else, but you will always remain inside me, and I will continue to love you.</p>
+        </div>
+
+        <!-- Signature -->
+        <div class="relative mt-10 pt-6 border-t border-[#D8B48A]/20 flex justify-end">
+          <p id="letter-signature" class="italic text-2xl sm:text-3xl text-[#D8B48A]">
+            &mdash; Mazen
+          </p>
+        </div>
+      </article>
+
+      <!-- Action Controls -->
+      <div class="no-print mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <button
+          id="copy-message-btn"
+          type="button"
+          class="px-6 py-3 rounded-full bg-[#8B3A4B] hover:bg-[#9E4558] border border-[#D8B48A]/45 text-[#F6ECEE] font-sans text-xs tracking-[0.2em] uppercase transition-all shadow-md cursor-pointer"
+        >
+          Copy Message
+        </button>
+        <button
+          id="print-card-btn"
+          type="button"
+          class="px-6 py-3 rounded-full border border-[#D8B48A]/45 bg-[#3B0C16]/80 hover:border-[#D8B48A] text-[#F6ECEE] font-sans text-xs tracking-[0.2em] uppercase transition-all cursor-pointer"
+        >
+          Print / Save Card
+        </button>
+      </div>
+
+      <!-- Memory Gallery Slots -->
+      <section aria-label="Memories" class="no-print mt-14 pt-10 border-t border-[#D8B48A]/25">
+        <!-- Accent Above Memories -->
+        <div class="mb-7 text-center">
+          <span class="inline-block font-serif italic text-3xl sm:text-4xl tracking-[0.14em] text-[#D8B48A]">
+            Every glance still lingers
+          </span>
+        </div>
+
+        <div class="text-center mb-8">
+          <h3 class="italic text-4xl sm:text-5xl text-[#F6ECEE] tracking-wide">
+            Memories
+          </h3>
+          <div class="w-16 h-px bg-gradient-to-r from-transparent via-[#D8B48A] to-transparent mx-auto mt-3"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <figure data-memory-slot class="rounded-2xl border border-[#D8B48A]/35 bg-[#3B0C16]/75 p-3.5 flex flex-col justify-between shadow-lg">
+            <div>
+              <div class="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-[#D8B48A]/25 bg-[#2A070E]">
+                <img
+                  data-memory-img
+                  src="memory1.jpg"
+                  alt="Memory 01 — Drawing of Yasmine's eyes"
+                  class="w-full h-full object-cover"
+                  onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 600 750&quot;><rect width=&quot;600&quot; height=&quot;750&quot; fill=&quot;%233B0C16&quot;/><rect x=&quot;24&quot; y=&quot;24&quot; width=&quot;552&quot; height=&quot;702&quot; rx=&quot;18&quot; fill=&quot;none&quot; stroke=&quot;%23D8B48A&quot; stroke-opacity=&quot;0.4&quot; stroke-width=&quot;2&quot;/><text x=&quot;300&quot; y=&quot;365&quot; text-anchor=&quot;middle&quot; fill=&quot;%23D8B48A&quot; font-family=&quot;Georgia,serif&quot; font-size=&quot;32&quot;>memory1.jpg</text><text x=&quot;300&quot; y=&quot;405&quot; text-anchor=&quot;middle&quot; fill=&quot;%23F6ECEE&quot; fill-opacity=&quot;0.7&quot; font-family=&quot;sans-serif&quot; font-size=&quot;16&quot;>Place file in same folder</text></svg>');}"
+                />
+              </div>
+              <div class="mt-3.5 text-center px-1">
+                <div data-memory-title class="font-sans text-[10px] tracking-[0.25em] uppercase text-[#D8B48A]">
+                  Memory 01
+                </div>
+                <figcaption data-memory-caption class="italic text-base text-[#F6ECEE]/90 mt-1">
+                  Your eyes are a deadly magic.
+                </figcaption>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-[#D8B48A]/15 flex items-center justify-between gap-2 font-sans text-[11px]">
+              <label class="flex-1 text-center py-2 px-2.5 rounded-lg border border-[#D8B48A]/35 text-[#F6ECEE] hover:border-[#D8B48A] cursor-pointer transition-colors">
+                Upload
+                <input data-memory-file type="file" accept="image/*" class="sr-only" />
+              </label>
+              <button
+                data-memory-edit
+                type="button"
+                class="py-2 px-3 rounded-lg bg-[#8B3A4B]/80 hover:bg-[#8B3A4B] text-[#F6ECEE] cursor-pointer transition-colors"
+              >
+                Note
+              </button>
+            </div>
+          </figure>
+
+          <figure data-memory-slot class="rounded-2xl border border-[#D8B48A]/35 bg-[#3B0C16]/75 p-3.5 flex flex-col justify-between shadow-lg">
+            <div>
+              <div class="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-[#D8B48A]/25 bg-[#2A070E]">
+                <img
+                  data-memory-img
+                  src="memory2.jpg"
+                  alt="Memory 02"
+                  class="w-full h-full object-cover"
+                  onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 600 750&quot;><rect width=&quot;600&quot; height=&quot;750&quot; fill=&quot;%233B0C16&quot;/><rect x=&quot;24&quot; y=&quot;24&quot; width=&quot;552&quot; height=&quot;702&quot; rx=&quot;18&quot; fill=&quot;none&quot; stroke=&quot;%23D8B48A&quot; stroke-opacity=&quot;0.4&quot; stroke-width=&quot;2&quot;/><text x=&quot;300&quot; y=&quot;365&quot; text-anchor=&quot;middle&quot; fill=&quot;%23D8B48A&quot; font-family=&quot;Georgia,serif&quot; font-size=&quot;32&quot;>memory2.jpg</text><text x=&quot;300&quot; y=&quot;405&quot; text-anchor=&quot;middle&quot; fill=&quot;%23F6ECEE&quot; fill-opacity=&quot;0.7&quot; font-family=&quot;sans-serif&quot; font-size=&quot;16&quot;>Place file in same folder</text></svg>');}"
+                />
+              </div>
+              <div class="mt-3.5 text-center px-1">
+                <div data-memory-title class="font-sans text-[10px] tracking-[0.25em] uppercase text-[#D8B48A]">
+                  Memory 02
+                </div>
+                <figcaption data-memory-caption class="italic text-base text-[#F6ECEE]/90 mt-1">
+                  loveeeeee
+                </figcaption>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-[#D8B48A]/15 flex items-center justify-between gap-2 font-sans text-[11px]">
+              <label class="flex-1 text-center py-2 px-2.5 rounded-lg border border-[#D8B48A]/35 text-[#F6ECEE] hover:border-[#D8B48A] cursor-pointer transition-colors">
+                Upload
+                <input data-memory-file type="file" accept="image/*" class="sr-only" />
+              </label>
+              <button
+                data-memory-edit
+                type="button"
+                class="py-2 px-3 rounded-lg bg-[#8B3A4B]/80 hover:bg-[#8B3A4B] text-[#F6ECEE] cursor-pointer transition-colors"
+              >
+                Note
+              </button>
+            </div>
+          </figure>
+
+          <figure data-memory-slot class="rounded-2xl border border-[#D8B48A]/35 bg-[#3B0C16]/75 p-3.5 flex flex-col justify-between shadow-lg">
+            <div>
+              <div class="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-[#D8B48A]/25 bg-[#2A070E]">
+                <img
+                  data-memory-img
+                  src="memory3.jpg"
+                  alt="Memory 03"
+                  class="w-full h-full object-cover"
+                  onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 600 750&quot;><rect width=&quot;600&quot; height=&quot;750&quot; fill=&quot;%233B0C16&quot;/><rect x=&quot;24&quot; y=&quot;24&quot; width=&quot;552&quot; height=&quot;702&quot; rx=&quot;18&quot; fill=&quot;none&quot; stroke=&quot;%23D8B48A&quot; stroke-opacity=&quot;0.4&quot; stroke-width=&quot;2&quot;/><text x=&quot;300&quot; y=&quot;365&quot; text-anchor=&quot;middle&quot; fill=&quot;%23D8B48A&quot; font-family=&quot;Georgia,serif&quot; font-size=&quot;32&quot;>memory3.jpg</text><text x=&quot;300&quot; y=&quot;405&quot; text-anchor=&quot;middle&quot; fill=&quot;%23F6ECEE&quot; fill-opacity=&quot;0.7&quot; font-family=&quot;sans-serif&quot; font-size=&quot;16&quot;>Place file in same folder</text></svg>');}"
+                />
+              </div>
+              <div class="mt-3.5 text-center px-1">
+                <div data-memory-title class="font-sans text-[10px] tracking-[0.25em] uppercase text-[#D8B48A]">
+                  Memory 03
+                </div>
+                <figcaption data-memory-caption class="italic text-base text-[#F6ECEE]/90 mt-1">
+                  foreverrrrr
+                </figcaption>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-[#D8B48A]/15 flex items-center justify-between gap-2 font-sans text-[11px]">
+              <label class="flex-1 text-center py-2 px-2.5 rounded-lg border border-[#D8B48A]/35 text-[#F6ECEE] hover:border-[#D8B48A] cursor-pointer transition-colors">
+                Upload
+                <input data-memory-file type="file" accept="image/*" class="sr-only" />
+              </label>
+              <button
+                data-memory-edit
+                type="button"
+                class="py-2 px-3 rounded-lg bg-[#8B3A4B]/80 hover:bg-[#8B3A4B] text-[#F6ECEE] cursor-pointer transition-colors"
+              >
+                Note
+              </button>
+            </div>
+          </figure>
+        </div>
+
+        <!-- Inline Memory Note Editor -->
+        <div
+          id="memory-editor-panel"
+          class="hidden mt-6 rounded-2xl border border-[#D8B48A]/45 bg-[#320912]/95 p-5 sm:p-6 shadow-2xl"
+        >
+          <div class="flex items-center justify-between mb-4">
+            <h4 id="memory-editor-heading" class="font-sans text-xs tracking-[0.22em] uppercase text-[#D8B48A]">
+              Edit Memory
+            </h4>
+            <button
+              id="memory-editor-cancel"
+              type="button"
+              class="font-sans text-xs text-[#F6ECEE]/70 hover:text-[#F6ECEE] cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="memory-title-input" class="block font-sans text-[11px] uppercase tracking-wider text-[#D8B48A]/85 mb-1.5">
+                Label
+              </label>
+              <input
+                id="memory-title-input"
+                type="text"
+                class="w-full rounded-xl border border-[#D8B48A]/35 bg-[#440E1A] px-3.5 py-2.5 text-[#F6ECEE] font-sans text-sm focus:outline-none focus:border-[#D8B48A]"
+              />
+            </div>
+            <div>
+              <label for="memory-caption-input" class="block font-sans text-[11px] uppercase tracking-wider text-[#D8B48A]/85 mb-1.5">
+                Sentence Under Photo
+              </label>
+              <input
+                id="memory-caption-input"
+                type="text"
+                class="w-full rounded-xl border border-[#D8B48A]/35 bg-[#440E1A] px-3.5 py-2.5 text-[#F6ECEE] font-sans text-sm focus:outline-none focus:border-[#D8B48A]"
+              />
+            </div>
+          </div>
+          <div class="mt-4 flex flex-wrap items-center justify-end gap-2.5 font-sans text-xs">
+            <button
+              id="memory-reset-btn"
+              type="button"
+              class="px-4 py-2 rounded-full border border-[#D8B48A]/30 text-[#F6ECEE]/80 hover:text-[#F6ECEE] cursor-pointer"
+            >
+              Reset
+            </button>
+            <button
+              id="memory-save-btn"
+              type="button"
+              class="px-5 py-2 rounded-full bg-[#8B3A4B] hover:bg-[#9E4558] text-[#F6ECEE] cursor-pointer"
+            >
+              Save Note
+            </button>
+          </div>
+        </div>
+
+        <!-- Ornamental Christmas Tree Below Photos -->
+        <div class="mt-12 flex flex-col items-center justify-center" aria-label="Festive Christmas Tree">
+          <!-- Question Above the Christmas Tree -->
+          <div
+            id="tree-question-box"
+            class="question-card-fancy w-full max-w-md mb-6 rounded-3xl border border-[#D8B48A]/50 px-6 py-6 text-center overflow-hidden"
+          >
+            <div class="pointer-events-none absolute inset-2 rounded-2xl border border-[#D8B48A]/20" aria-hidden="true"></div>
+            <div class="relative inline-flex items-center gap-2 font-sans text-[10px] tracking-[0.3em] uppercase text-[#D8B48A] mb-2.5">
+              <span aria-hidden="true">&#10022;</span>
+              <span>One Question</span>
+              <span aria-hidden="true">&#10022;</span>
+            </div>
+            <h4 class="relative italic text-2xl sm:text-3xl text-[#F6ECEE] leading-snug">
+              Will you be with me and start the new year together?
+            </h4>
+            <div class="relative mt-5 flex flex-wrap items-center justify-center gap-3.5 font-sans text-xs tracking-[0.22em] uppercase">
+              <button
+                id="tree-yes-btn"
+                type="button"
+                class="px-7 py-2.5 rounded-full bg-gradient-to-r from-[#8B3A4B] via-[#A6485D] to-[#8B3A4B] hover:brightness-110 border border-[#F5DFB5]/70 text-[#F6ECEE] shadow-[0_8px_24px_rgba(139,58,75,0.45)] transition-all cursor-pointer"
+              >
+                Yes
+              </button>
+              <button
+                id="tree-no-btn"
+                type="button"
+                class="px-6 py-2.5 rounded-full border border-[#D8B48A]/35 bg-[#320912]/80 hover:border-[#D8B48A] text-[#F6ECEE]/85 transition-all cursor-pointer"
+              >
+                No
+              </button>
+            </div>
+            <p
+              id="tree-question-reply"
+              role="status"
+              aria-live="polite"
+              class="relative mt-4 italic text-base sm:text-lg text-[#F5DFB5] min-h-[1.5rem]"
+            ></p>
+          </div>
+
+          <div class="relative w-full max-w-md rounded-3xl border border-[#D8B48A]/30 bg-[#320912]/70 px-4 py-6 sm:px-6 shadow-[0_20px_60px_rgba(0,0,0,0.4)]">
+            <div class="relative w-64 sm:w-72 mx-auto">
+              <svg
+                class="w-full h-auto mx-auto drop-shadow-[0_14px_32px_rgba(0,0,0,0.5)]"
+                viewBox="0 0 260 285"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                role="img"
+                aria-label="Glowing Christmas tree with hanging gifts"
+              >
+                <defs>
+                  <linearGradient id="treeTierGrad" x1="130" y1="24" x2="130" y2="236" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#456B56" />
+                    <stop offset="55%" stop-color="#274636" />
+                    <stop offset="100%" stop-color="#15291F" />
+                  </linearGradient>
+                  <radialGradient id="goldGlow" cx="50%" cy="40%" r="60%">
+                    <stop offset="0%" stop-color="#FFF2D6" />
+                    <stop offset="100%" stop-color="#D8B48A" />
+                  </radialGradient>
+                  <radialGradient id="treeHalo" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#D8B48A" stop-opacity="0.24" />
+                    <stop offset="100%" stop-color="#D8B48A" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+
+                <!-- Warm ambient halo -->
+                <circle cx="130" cy="145" r="112" fill="url(#treeHalo)" />
+
+                <!-- Soft ground shadow -->
+                <ellipse cx="130" cy="258" rx="68" ry="9" fill="#000000" fill-opacity="0.38" />
+
+                <!-- Top Star -->
+                <path
+                  class="tree-light"
+                  style="animation-delay: 0s;"
+                  d="M130 10L136.4 25.2L152.9 26.6L140.4 37.4L144.2 53.5L130 44.9L115.8 53.5L119.6 37.4L107.1 26.6L123.6 25.2L130 10Z"
+                  fill="url(#goldGlow)"
+                  stroke="#F6ECEE"
+                  stroke-opacity="0.65"
+                  stroke-width="0.9"
+                />
+
+                <!-- Tree Tiers -->
+                <path d="M130 46L76 114H184L130 46Z" fill="url(#treeTierGrad)" stroke="#D8B48A" stroke-opacity="0.45" stroke-width="1.3" />
+                <path d="M130 88L56 170H204L130 88Z" fill="url(#treeTierGrad)" stroke="#D8B48A" stroke-opacity="0.45" stroke-width="1.3" />
+                <path d="M130 134L36 228H224L130 134Z" fill="url(#treeTierGrad)" stroke="#D8B48A" stroke-opacity="0.5" stroke-width="1.3" />
+
+                <!-- Gold Garlands -->
+                <path d="M92 98C114 112 146 112 168 97" stroke="#E8C99F" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 6" />
+                <path d="M74 150C108 170 152 170 186 149" stroke="#E8C99F" stroke-width="2.6" stroke-linecap="round" />
+                <path d="M54 204C102 228 158 228 206 202" stroke="#E8B48A" stroke-width="2.8" stroke-linecap="round" />
+
+                <!-- Hanging Strings for the 5 Gifts -->
+                <line x1="103" y1="96" x2="103" y2="112" stroke="#F5DFB5" stroke-width="1.2" stroke-opacity="0.85" />
+                <line x1="157" y1="96" x2="157" y2="112" stroke="#F5DFB5" stroke-width="1.2" stroke-opacity="0.85" />
+                <line x1="82" y1="154" x2="82" y2="172" stroke="#F5DFB5" stroke-width="1.2" stroke-opacity="0.85" />
+                <line x1="178" y1="154" x2="178" y2="172" stroke="#F5DFB5" stroke-width="1.2" stroke-opacity="0.85" />
+                <line x1="130" y1="194" x2="130" y2="213" stroke="#F5DFB5" stroke-width="1.2" stroke-opacity="0.85" />
+
+                <!-- Twinkling Lights -->
+                <circle class="tree-light" style="animation-delay: 0.2s;" cx="128" cy="70" r="4" fill="#FFF2D6" />
+                <circle class="tree-light" style="animation-delay: 0.9s;" cx="114" cy="96" r="3.8" fill="#F6ECEE" />
+                <circle class="tree-light" style="animation-delay: 1.5s;" cx="145" cy="96" r="3.8" fill="#D8B48A" />
+                <circle class="tree-light" style="animation-delay: 0.5s;" cx="130" cy="126" r="4.5" fill="#FFF2D6" />
+                <circle class="tree-light" style="animation-delay: 1.2s;" cx="106" cy="152" r="4.5" fill="#D8B48A" />
+                <circle class="tree-light" style="animation-delay: 1.8s;" cx="154" cy="152" r="4.5" fill="#FFF2D6" />
+                <circle class="tree-light" style="animation-delay: 0.7s;" cx="130" cy="176" r="4.8" fill="#8B3A4B" stroke="#F5DFB5" stroke-width="1.1" />
+                <circle class="tree-light" style="animation-delay: 1.4s;" cx="82" cy="208" r="4.8" fill="#FFF2D6" />
+                <circle class="tree-light" style="animation-delay: 0.3s;" cx="178" cy="208" r="4.8" fill="#D8B48A" />
+
+                <!-- Trunk -->
+                <rect x="113" y="228" width="34" height="28" rx="5" fill="#3B1D19" stroke="#D8B48A" stroke-opacity="0.4" />
+              </svg>
+
+              <!-- 5 Hanging Interactive Gifts Positioned on the Tree -->
+              <button
+                type="button"
+                data-gift-index="0"
+                aria-label="Hanging Gift 1"
+                class="gift-btn absolute left-[39.6%] top-[38.5%] -translate-x-1/2 -translate-y-1/2 cursor-pointer focus:outline-none"
+              >
+                <svg class="w-8 sm:w-9 h-8 sm:h-9" viewBox="0 0 64 64" fill="none">
+                  <rect x="11" y="22" width="42" height="34" rx="6" fill="#8B3A4B" stroke="#F5DFB5" stroke-width="2.2" />
+                  <rect x="8" y="14" width="48" height="10" rx="4" fill="#A4465A" stroke="#F5DFB5" stroke-width="2.2" />
+                  <path d="M32 14V56" stroke="#F5DFB5" stroke-width="4" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                data-gift-index="1"
+                aria-label="Hanging Gift 2"
+                class="gift-btn absolute left-[60.4%] top-[38.5%] -translate-x-1/2 -translate-y-1/2 cursor-pointer focus:outline-none"
+              >
+                <svg class="w-8 sm:w-9 h-8 sm:h-9" viewBox="0 0 64 64" fill="none">
+                  <rect x="11" y="22" width="42" height="34" rx="6" fill="#5A1624" stroke="#F5DFB5" stroke-width="2.2" />
+                  <rect x="8" y="14" width="48" height="10" rx="4" fill="#701E2F" stroke="#F5DFB5" stroke-width="2.2" />
+                  <path d="M32 14V56" stroke="#D8B48A" stroke-width="4" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                data-gift-index="2"
+                aria-label="Hanging Gift 3"
+                class="gift-btn absolute left-[31.5%] top-[59.5%] -translate-x-1/2 -translate-y-1/2 cursor-pointer focus:outline-none"
+              >
+                <svg class="w-9 sm:w-10 h-9 sm:h-10" viewBox="0 0 64 64" fill="none">
+                  <rect x="11" y="22" width="42" height="34" rx="6" fill="#2B4B3A" stroke="#F5DFB5" stroke-width="2.2" />
+                  <rect x="8" y="14" width="48" height="10" rx="4" fill="#375E49" stroke="#F5DFB5" stroke-width="2.2" />
+                  <path d="M32 14V56" stroke="#F5DFB5" stroke-width="4" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                data-gift-index="3"
+                aria-label="Hanging Gift 4"
+                class="gift-btn absolute left-[68.5%] top-[59.5%] -translate-x-1/2 -translate-y-1/2 cursor-pointer focus:outline-none"
+              >
+                <svg class="w-9 sm:w-10 h-9 sm:h-10" viewBox="0 0 64 64" fill="none">
+                  <rect x="11" y="22" width="42" height="34" rx="6" fill="#9E6F3E" stroke="#F5DFB5" stroke-width="2.2" />
+                  <rect x="8" y="14" width="48" height="10" rx="4" fill="#B6824B" stroke="#F5DFB5" stroke-width="2.2" />
+                  <path d="M32 14V56" stroke="#F6ECEE" stroke-width="4" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                data-gift-index="4"
+                aria-label="Hanging Gift 5 VIP"
+                class="gift-btn absolute left-[50%] top-[74.5%] -translate-x-1/2 -translate-y-1/2 cursor-pointer focus:outline-none"
+              >
+                <span class="relative inline-flex flex-col items-center">
+                  <span class="mb-0.5 px-1.5 py-0.5 rounded-full bg-[#D8B48A] text-[#320912] font-sans text-[8px] font-bold tracking-widest uppercase shadow">
+                    VIP
+                  </span>
+                  <svg class="w-9 sm:w-10 h-9 sm:h-10" viewBox="0 0 64 64" fill="none">
+                    <rect x="11" y="22" width="42" height="34" rx="6" fill="#46131E" stroke="#D8B48A" stroke-width="2.2" />
+                    <rect x="8" y="14" width="48" height="10" rx="4" fill="#5A1624" stroke="#D8B48A" stroke-width="2.2" />
+                    <path d="M32 14V56" stroke="#D8B48A" stroke-width="3.8" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+
+            <!-- Gift Reveal Box -->
+            <div class="mt-4">
+              <p class="text-center font-sans text-[10px] tracking-[0.26em] uppercase text-[#D8B48A] mb-2">
+                Tap a Hanging Gift
+              </p>
+              <div
+                id="gift-reveal-box"
+                role="status"
+                aria-live="polite"
+                class="rounded-2xl border border-[#D8B48A]/35 bg-[#440E1A]/85 px-4 py-3 text-center min-h-[3.5rem] flex items-center justify-center"
+              >
+                <p id="gift-reveal-text" class="italic text-lg sm:text-xl text-[#F6ECEE]/85">
+                  Answer "Yes" to the question above to unlock the 5 hanging gifts.
+                </p>
+              </div>
+
+              <!-- Gift 5 Password Prompt -->
+              <div
+                id="gift5-password-panel"
+                class="hidden mt-3 rounded-2xl border border-[#D8B48A]/45 bg-[#320912]/95 p-4 text-center shadow-xl"
+              >
+                <p class="italic text-base sm:text-lg text-[#F6ECEE]">
+                  To see the gift and take it, you must come to me so I can see you.
+                </p>
+                <div class="mt-3 flex flex-col sm:flex-row items-center justify-center gap-2">
+                  <input
+                    id="gift5-password-input"
+                    type="password"
+                    placeholder="Enter password"
+                    aria-label="Enter password for Gift 5"
+                    class="w-full sm:w-56 rounded-xl border border-[#D8B48A]/35 bg-[#440E1A] px-3.5 py-2 text-sm font-sans text-[#F6ECEE] placeholder:text-[#F6ECEE]/45 focus:outline-none focus:border-[#D8B48A]"
+                  />
+                  <button
+                    id="gift5-unlock-btn"
+                    type="button"
+                    class="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#8B3A4B] hover:bg-[#9E4558] text-[#F6ECEE] font-sans text-xs tracking-wider uppercase cursor-pointer transition-colors"
+                  >
+                    Unlock
+                  </button>
+                </div>
+                <p id="gift5-password-status" class="mt-2 font-sans text-xs text-[#D8B48A] min-h-[1rem]"></p>
+              </div>
+            </div>
+          </div>
+          <p class="mt-3 italic text-base sm:text-lg text-[#D8B48A]/90">
+            Wishing you a warm &amp; bright New Year
+          </p>
+
+          <!-- Keepsake Date Note Under the Tree -->
+          <div class="keepsake-date-card relative mt-6 w-full max-w-md rounded-3xl border border-[#D8B48A]/45 px-6 pt-7 pb-6 text-center overflow-hidden">
+            <div class="pointer-events-none absolute inset-2 rounded-2xl border border-[#D8B48A]/18" aria-hidden="true"></div>
+
+            <!-- Christmas Lights String Across Top -->
+            <div class="relative flex items-center justify-center gap-3.5 mb-3" aria-hidden="true">
+              <span class="string-bulb w-2.5 h-2.5 rounded-full bg-[#FFF2D6] shadow-[0_0_10px_#FFF2D6]" style="animation-delay: 0s;"></span>
+              <span class="string-bulb w-2.5 h-2.5 rounded-full bg-[#E899A8] shadow-[0_0_10px_#E899A8]" style="animation-delay: 0.35s;"></span>
+              <span class="string-bulb w-2.5 h-2.5 rounded-full bg-[#D8B48A] shadow-[0_0_10px_#D8B48A]" style="animation-delay: 0.7s;"></span>
+              <span class="string-bulb w-2.5 h-2.5 rounded-full bg-[#8CE0B3] shadow-[0_0_10px_#8CE0B3]" style="animation-delay: 1.05s;"></span>
+              <span class="string-bulb w-2.5 h-2.5 rounded-full bg-[#FFF2D6] shadow-[0_0_10px_#FFF2D6]" style="animation-delay: 1.4s;"></span>
+              <span class="string-bulb w-2.5 h-2.5 rounded-full bg-[#E899A8] shadow-[0_0_10px_#E899A8]" style="animation-delay: 1.75s;"></span>
+            </div>
+
+            <p class="relative font-sans text-[10px] tracking-[0.3em] uppercase text-[#D8B48A] mb-2">
+              &#10022; Saved Date &#10022;
+            </p>
+            <p class="relative italic text-lg sm:text-xl text-[#F6ECEE]/95 leading-relaxed">
+              Since you made it here, this is the date the most beautiful girl my eyes have ever seen entered my life.
+            </p>
+            <div class="relative mt-3.5 inline-flex items-center gap-2 rounded-full border border-[#F5DFB5]/60 bg-[#5A1624]/85 px-5 py-1.5 font-sans text-xs sm:text-sm tracking-[0.28em] text-[#F5DFB5] shadow-[0_0_18px_rgba(216,180,138,0.28)]">
+              <span>1/1/2027</span>
+            </div>
+
+            <!-- Christmas Lights String Across Bottom -->
+            <div class="relative flex items-center justify-center gap-3.5 mt-4" aria-hidden="true">
+              <span class="string-bulb w-2 h-2 rounded-full bg-[#D8B48A] shadow-[0_0_9px_#D8B48A]" style="animation-delay: 0.2s;"></span>
+              <span class="string-bulb w-2 h-2 rounded-full bg-[#FFF2D6] shadow-[0_0_9px_#FFF2D6]" style="animation-delay: 0.6s;"></span>
+              <span class="string-bulb w-2 h-2 rounded-full bg-[#8CE0B3] shadow-[0_0_9px_#8CE0B3]" style="animation-delay: 1s;"></span>
+              <span class="string-bulb w-2 h-2 rounded-full bg-[#E899A8] shadow-[0_0_9px_#E899A8]" style="animation-delay: 1.4s;"></span>
+              <span class="string-bulb w-2 h-2 rounded-full bg-[#FFF2D6] shadow-[0_0_9px_#FFF2D6]" style="animation-delay: 1.8s;"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="no-print relative z-10 max-w-3xl mx-auto px-6 pb-12 pt-4 text-center text-[#F6ECEE]/60 font-sans text-xs tracking-widest">
+    For Yasmine &middot; &mdash; Mazen
+  </footer>
+
+  <script>
+    (function () {
+      const ambientLayer = document.getElementById('ambient-layer');
+      const toggleAmbientBtn = document.getElementById('toggle-ambient-btn');
+      const openLetterBtn = document.getElementById('open-letter-btn');
+      const envelopeCard = document.getElementById('envelope-card');
+      const letterCard = document.getElementById('letter-card');
+      const copyMessageBtn = document.getElementById('copy-message-btn');
+      const printCardBtn = document.getElementById('print-card-btn');
+      const toastBanner = document.getElementById('toast-banner');
+      const verbatimMessageEl = document.getElementById('verbatim-message');
+
+      let ambientEnabled = true;
+      let toastTimer = null;
+      let envelopeUnlocked = false;
+      let envelopeNoClicks = 0;
+
+      const envelopeGateBox = document.getElementById('envelope-gate-box');
+      const envelopeYesBtn = document.getElementById('envelope-yes-btn');
+      const envelopeNoBtn = document.getElementById('envelope-no-btn');
+      const envelopeGateReply = document.getElementById('envelope-gate-reply');
+      const envelopeNoNudges = [
+        'Take a breath — every word is waiting for your Yes.',
+        'It is only honesty from my heart. Tap Yes whenever you are ready.',
+        'Still locked until you press Yes.',
+      ];
+
+      function syncEnvelopeGate() {
+        if (!envelopeCard) return;
+        envelopeCard.setAttribute('aria-disabled', String(!envelopeUnlocked));
+        envelopeCard.classList.toggle('opacity-60', !envelopeUnlocked);
+        envelopeCard.classList.toggle('cursor-not-allowed', !envelopeUnlocked);
+        envelopeCard.classList.toggle('cursor-pointer', envelopeUnlocked);
+      }
+
+      /**
+       * Displays a non-blocking toast message.
+       */
+      function showToast(text) {
+        if (!toastBanner) return;
+        toastBanner.textContent = text;
+        toastBanner.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+        toastBanner.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.remove('opacity-100', 'translate-y-0');
+          toastBanner.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+        }, 2600);
+      }
+
+      /**
+       * Generates subtle floating petals and sparkles.
+       */
+      function populateAmbientMotion() {
+        if (!ambientLayer) return;
+        ambientLayer.innerHTML = '';
+        if (!ambientEnabled) return;
+
+        const count = window.innerWidth < 640 ? 10 : 18;
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('div');
+          el.className = 'petal';
+
+          const left = Math.random() * 100;
+          const duration = 12 + Math.random() * 12;
+          const delay = -(Math.random() * 18);
+          const drift = (Math.random() - 0.5) * 140;
+          const spin = (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 240);
+          const isSparkle = i % 3 === 0;
+
+          el.style.left = `${left}%`;
+          el.style.setProperty('--duration', `${duration}s`);
+          el.style.setProperty('--delay', `${delay}s`);
+          el.style.setProperty('--drift', `${drift}px`);
+          el.style.setProperty('--spin', `${spin}deg`);
+
+          if (isSparkle) {
+            el.className += ' w-1.5 h-1.5 rounded-full bg-[#D8B48A]/70 shadow-[0_0_8px_rgba(216,180,138,0.65)]';
+          } else {
+            el.className += ' w-2.5 h-3.5 rounded-tl-full rounded-br-full bg-[#8B3A4B]/55 border border-[#D8B48A]/25';
+          }
+
+          ambientLayer.appendChild(el);
+        }
+      }
+
+      toggleAmbientBtn?.addEventListener('click', () => {
+        ambientEnabled = !ambientEnabled;
+        toggleAmbientBtn.setAttribute('aria-pressed', String(ambientEnabled));
+        toggleAmbientBtn.textContent = ambientEnabled ? 'Motion: On' : 'Motion: Off';
+        populateAmbientMotion();
+      });
+
+      // Envelope reveal interaction (click anywhere on envelope, button, or Enter/Space)
+      function openEnvelope() {
+        if (!envelopeUnlocked) {
+          if (envelopeGateReply) {
+            envelopeGateReply.textContent = 'Please choose Yes above to unlock and open the envelope.';
+          }
+          showToast('Choose Yes above first');
+          return;
+        }
+        const isAlreadyOpen = envelopeCard?.classList.contains('is-opened');
+        envelopeCard?.classList.add('is-opened', 'envelope-open');
+        envelopeCard?.setAttribute('aria-expanded', 'true');
+        letterCard?.classList.remove('letter-hidden');
+        letterCard?.classList.add('letter-visible');
+
+        if (!isAlreadyOpen) {
+          showToast('Envelope opened');
+        }
+
+        setTimeout(() => {
+          document.getElementById('letter-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 380);
+      }
+
+      envelopeYesBtn?.addEventListener('click', () => {
+        envelopeUnlocked = true;
+        envelopeNoClicks = 0;
+        syncEnvelopeGate();
+        envelopeGateBox?.classList.add('is-accepted');
+        if (envelopeGateReply) {
+          envelopeGateReply.textContent = 'Unlocked — opening your letter now.';
+        }
+        if (envelopeNoBtn) {
+          envelopeNoBtn.style.transform = 'scale(1)';
+        }
+        triggerBravoAndFireworks();
+        openEnvelope();
+      });
+
+      envelopeNoBtn?.addEventListener('click', () => {
+        if (envelopeUnlocked) return;
+        const msg = envelopeNoNudges[envelopeNoClicks % envelopeNoNudges.length];
+        envelopeNoClicks += 1;
+        if (envelopeGateReply) {
+          envelopeGateReply.textContent = msg;
+        }
+        if (envelopeYesBtn) {
+          envelopeYesBtn.style.transform = `scale(${Math.min(1.2, 1 + envelopeNoClicks * 0.05)})`;
+        }
+        if (envelopeNoBtn) {
+          envelopeNoBtn.style.transform = `scale(${Math.max(0.75, 1 - envelopeNoClicks * 0.06)})`;
+        }
+      });
+
+      openLetterBtn?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        openEnvelope();
+      });
+
+      // Copy exact message + signature
+      copyMessageBtn?.addEventListener('click', () => {
+        try {
+          const messageText = verbatimMessageEl ? verbatimMessageEl.textContent : '';
+          const fullText = `${messageText}\n\n— Mazen`;
+
+          const tempTextarea = document.createElement('textarea');
+          tempTextarea.value = fullText;
+          tempTextarea.setAttribute('readonly', '');
+          tempTextarea.style.position = 'absolute';
+          tempTextarea.style.left = '-9999px';
+          document.body.appendChild(tempTextarea);
+          tempTextarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempTextarea);
+
+          showToast('Message copied to clipboard');
+        } catch (err) {
+          showToast('Unable to copy automatically');
+        }
+      });
+
+      // Print / Save card
+      printCardBtn?.addEventListener('click', () => {
+        window.print();
+      });
+
+      // Three memory slots: upload photo + edit title/note inline (saved in localStorage)
+      const STORAGE_KEY = 'mazen_yasmine_memories_v1';
+      const PHOTO_STORAGE_KEY = 'mazen_yasmine_memory_photos_v1';
+      const DB_NAME = 'mazen_yasmine_memories_db';
+      const DB_STORE = 'photos';
+      const memorySlots = Array.from(document.querySelectorAll('[data-memory-slot]'));
+      const editorPanel = document.getElementById('memory-editor-panel');
+      const editorHeading = document.getElementById('memory-editor-heading');
+      const titleInput = document.getElementById('memory-title-input');
+      const captionInput = document.getElementById('memory-caption-input');
+      const saveMemoryBtn = document.getElementById('memory-save-btn');
+      const cancelMemoryBtn = document.getElementById('memory-editor-cancel');
+      const resetMemoryBtn = document.getElementById('memory-reset-btn');
+
+      const defaultMemories = memorySlots.map((slot, idx) => ({
+        title: slot.querySelector('[data-memory-title]')?.textContent?.trim() || `Memory 0${idx + 1}`,
+        caption: slot.querySelector('[data-memory-caption]')?.textContent?.trim() || '',
+        imgSrc: slot.querySelector('[data-memory-img]')?.getAttribute('src') || '',
+      }));
+
+      let activeMemoryIndex = null;
+      let memoryState = defaultMemories.map((m) => ({ ...m }));
+
+      function openPhotoDb() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB unavailable'));
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) {
+              db.createObjectStore(DB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error('DB open failed'));
+        });
+      }
+
+      async function savePhotoToDb(idx, dataUrl) {
+        try {
+          const db = await openPhotoDb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(DB_STORE, 'readwrite');
+            const store = tx.objectStore(DB_STORE);
+            if (dataUrl) {
+              store.put(dataUrl, String(idx));
+            } else {
+              store.delete(String(idx));
+            }
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+          return true;
+        } catch (err) {
+          try {
+            const raw = localStorage.getItem(PHOTO_STORAGE_KEY);
+            const map = raw ? JSON.parse(raw) : {};
+            if (dataUrl) map[String(idx)] = dataUrl;
+            else delete map[String(idx)];
+            localStorage.setItem(PHOTO_STORAGE_KEY, JSON.stringify(map));
+            return true;
+          } catch (fallbackErr) {
+            return false;
+          }
+        }
+      }
+
+      async function loadPhotosFromDb() {
+        const photos = {};
+        try {
+          const raw = localStorage.getItem(PHOTO_STORAGE_KEY);
+          if (raw) {
+            Object.assign(photos, JSON.parse(raw));
+          }
+        } catch (e) {}
+
+        try {
+          const db = await openPhotoDb();
+          await new Promise((resolve) => {
+            const tx = db.transaction(DB_STORE, 'readonly');
+            const store = tx.objectStore(DB_STORE);
+            const req = store.openCursor();
+            req.onsuccess = () => {
+              const cursor = req.result;
+              if (cursor) {
+                photos[String(cursor.key)] = cursor.value;
+                cursor.continue();
+              } else {
+                resolve();
+              }
+            };
+            req.onerror = () => resolve();
+          });
+          db.close();
+        } catch (e) {}
+
+        return photos;
+      }
+
+      function compressImageFile(file) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const original = typeof reader.result === 'string' ? reader.result : '';
+            if (!original) return resolve('');
+            const img = new Image();
+            img.onload = () => {
+              try {
+                const maxSide = 1200;
+                let { width, height } = img;
+                if (width > maxSide || height > maxSide) {
+                  if (width >= height) {
+                    height = Math.round((height * maxSide) / width);
+                    width = maxSide;
+                  } else {
+                    width = Math.round((width * maxSide) / height);
+                    height = maxSide;
+                  }
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return resolve(original);
+                ctx.drawImage(img, 0, 0, width, height);
+                resolve(canvas.toDataURL('image/jpeg', 0.84));
+              } catch (err) {
+                resolve(original);
+              }
+            };
+            img.onerror = () => resolve(original);
+            img.src = original;
+          };
+          reader.onerror = () => resolve('');
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function readWindowNameMemories() {
+        try {
+          if (!window.name || !window.name.startsWith('MY_MEMORIES:')) return null;
+          return JSON.parse(window.name.slice('MY_MEMORIES:'.length));
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function writeWindowNameMemories(meta) {
+        try {
+          window.name = 'MY_MEMORIES:' + JSON.stringify(meta);
+        } catch (e) {}
+      }
+
+      function loadMemories() {
+        let parsed = null;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) parsed = JSON.parse(raw);
+        } catch (err) {
+          parsed = null;
+        }
+        if (!Array.isArray(parsed)) {
+          parsed = readWindowNameMemories();
+        }
+        if (Array.isArray(parsed)) {
+          memoryState = defaultMemories.map((def, idx) => ({
+            title: typeof parsed[idx]?.title === 'string' ? parsed[idx].title : def.title,
+            caption: typeof parsed[idx]?.caption === 'string' ? parsed[idx].caption : def.caption,
+            imgSrc: def.imgSrc,
+          }));
+        } else {
+          memoryState = defaultMemories.map((m) => ({ ...m }));
+        }
+      }
+
+      function saveMemories() {
+        const meta = memoryState.map((m) => ({ title: m.title, caption: m.caption }));
+        writeWindowNameMemories(meta);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(meta));
+        } catch (err) {
+          showToast('Notes saved for this session');
+        }
+      }
+
+      function renderMemories() {
+        memorySlots.forEach((slot, idx) => {
+          const item = memoryState[idx];
+          if (!item) return;
+          const titleEl = slot.querySelector('[data-memory-title]');
+          const captionEl = slot.querySelector('[data-memory-caption]');
+          const imgEl = slot.querySelector('[data-memory-img]');
+          if (titleEl) titleEl.textContent = item.title;
+          if (captionEl) captionEl.textContent = item.caption;
+          if (imgEl && item.imgSrc) imgEl.src = item.imgSrc;
+        });
+      }
+
+      memorySlots.forEach((slot, idx) => {
+        const fileInput = slot.querySelector('[data-memory-file]');
+        const editBtn = slot.querySelector('[data-memory-edit]');
+
+        fileInput?.addEventListener('change', async (event) => {
+          const file = event.target.files?.[0];
+          if (!file) return;
+          const dataUrl = await compressImageFile(file);
+          if (!dataUrl) return;
+          memoryState[idx].imgSrc = dataUrl;
+          renderMemories();
+          const saved = await savePhotoToDb(idx, dataUrl);
+          saveMemories();
+          showToast(saved ? `Memory 0${idx + 1} photo saved` : 'Photo shown for this session');
+        });
+
+        editBtn?.addEventListener('click', () => {
+          activeMemoryIndex = idx;
+          if (editorHeading) editorHeading.textContent = `Edit Memory 0${idx + 1}`;
+          if (titleInput) titleInput.value = memoryState[idx].title;
+          if (captionInput) captionInput.value = memoryState[idx].caption;
+          editorPanel?.classList.remove('hidden');
+          titleInput?.focus();
+        });
+      });
+
+      saveMemoryBtn?.addEventListener('click', () => {
+        if (activeMemoryIndex === null) return;
+        memoryState[activeMemoryIndex].title = (titleInput?.value || '').trim() || `Memory 0${activeMemoryIndex + 1}`;
+        memoryState[activeMemoryIndex].caption = (captionInput?.value || '').trim();
+        renderMemories();
+        saveMemories();
+        editorPanel?.classList.add('hidden');
+        activeMemoryIndex = null;
+        showToast('Memory note saved');
+      });
+
+      resetMemoryBtn?.addEventListener('click', async () => {
+        if (activeMemoryIndex === null) return;
+        const idx = activeMemoryIndex;
+        memoryState[idx] = { ...defaultMemories[idx] };
+        await savePhotoToDb(idx, '');
+        renderMemories();
+        saveMemories();
+        editorPanel?.classList.add('hidden');
+        activeMemoryIndex = null;
+        showToast('Memory slot reset');
+      });
+
+      cancelMemoryBtn?.addEventListener('click', () => {
+        editorPanel?.classList.add('hidden');
+        activeMemoryIndex = null;
+      });
+
+      // Five interactive gifts under the Christmas tree
+      const giftMessages = [
+        'I love you',
+        'You are my world',
+        'You are the air I breathe',
+        'I will always choose you',
+        'Nothing is inside this gift',
+      ];
+      const giftButtons = Array.from(document.querySelectorAll('[data-gift-index]'));
+      const giftRevealText = document.getElementById('gift-reveal-text');
+      const gift5Panel = document.getElementById('gift5-password-panel');
+      const gift5Input = document.getElementById('gift5-password-input');
+      const gift5UnlockBtn = document.getElementById('gift5-unlock-btn');
+      const gift5Status = document.getElementById('gift5-password-status');
+      const GIFT5_PASSCODE = 'YASMINE';
+      const treeYesBtn = document.getElementById('tree-yes-btn');
+      const treeNoBtn = document.getElementById('tree-no-btn');
+      const treeQuestionReply = document.getElementById('tree-question-reply');
+      let giftsUnlocked = false;
+      let noClicks = 0;
+
+      function syncGiftLockState() {
+        giftButtons.forEach((btn) => {
+          btn.setAttribute('aria-disabled', String(!giftsUnlocked));
+          btn.classList.toggle('opacity-55', !giftsUnlocked);
+          btn.classList.toggle('cursor-not-allowed', !giftsUnlocked);
+          btn.classList.toggle('cursor-pointer', giftsUnlocked);
+        });
+      }
+
+      const noNudges = [
+        'Nice try, Yasmine — that button is shy. Press Yes!',
+        'No is taking the year off. Tap Yes to begin together.',
+        'My heart already voted Yes for both of us. Go on, press Yes!',
+        'Still waiting on your Yes for the new year...',
+      ];
+
+      /**
+       * Launches a brief burst of golden sparkles and hearts for a "Yes" answer.
+       */
+      function triggerYesCelebration() {
+        const colors = ['#FFF2D6', '#D8B48A', '#F6ECEE', '#E899A8'];
+        const count = 28;
+        for (let i = 0; i < count; i++) {
+          const spark = document.createElement('div');
+          const size = 6 + Math.random() * 8;
+          const startX = 20 + Math.random() * 60;
+          const driftX = (Math.random() - 0.5) * 240;
+          const duration = 1200 + Math.random() * 900;
+
+          spark.style.position = 'fixed';
+          spark.style.left = `${startX}vw`;
+          spark.style.bottom = '12vh';
+          spark.style.width = `${size}px`;
+          spark.style.height = `${size}px`;
+          spark.style.borderRadius = i % 2 === 0 ? '9999px' : '2px';
+          spark.style.backgroundColor = colors[i % colors.length];
+          spark.style.boxShadow = `0 0 12px ${colors[i % colors.length]}`;
+          spark.style.pointerEvents = 'none';
+          spark.style.zIndex = '60';
+          spark.style.transition = `transform ${duration}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${duration}ms ease-out`;
+
+          document.body.appendChild(spark);
+
+          requestAnimationFrame(() => {
+            spark.style.transform = `translate3d(${driftX}px, -72vh, 0) rotate(${(Math.random() - 0.5) * 360}deg) scale(0.4)`;
+            spark.style.opacity = '0';
+          });
+
+          setTimeout(() => spark.remove(), duration + 80);
+        }
+      }
+
+      /**
+       * Shows a "Braavoo" Franco badge and launches multi-point fireworks bursts.
+       */
+      function triggerBravoAndFireworks() {
+        document.querySelectorAll('.bravo-franco-badge').forEach((node) => node.remove());
+
+        const badge = document.createElement('div');
+        badge.className = 'bravo-franco-badge';
+        badge.textContent = 'Bravo Yas';
+        document.body.appendChild(badge);
+        setTimeout(() => badge.remove(), 2150);
+
+        const palette = ['#FFF2D6', '#D8B48A', '#FF8FA3', '#8CE0B3', '#FFD166', '#F6ECEE'];
+        const centers = [
+          { x: 24, y: 28 },
+          { x: 76, y: 26 },
+          { x: 50, y: 22 },
+          { x: 35, y: 46 },
+          { x: 65, y: 44 },
+        ];
+
+        centers.forEach((center, burstIdx) => {
+          setTimeout(() => {
+            const particles = 22;
+            for (let i = 0; i < particles; i++) {
+              const angle = (Math.PI * 2 * i) / particles + (Math.random() - 0.5) * 0.25;
+              const distance = 75 + Math.random() * 125;
+              const dx = Math.cos(angle) * distance;
+              const dy = Math.sin(angle) * distance;
+              const color = palette[(i + burstIdx) % palette.length];
+              const size = 5 + Math.random() * 5;
+              const duration = 900 + Math.random() * 550;
+
+              const dot = document.createElement('div');
+              dot.style.position = 'fixed';
+              dot.style.left = `${center.x}vw`;
+              dot.style.top = `${center.y}vh`;
+              dot.style.width = `${size}px`;
+              dot.style.height = `${size}px`;
+              dot.style.borderRadius = '9999px';
+              dot.style.backgroundColor = color;
+              dot.style.boxShadow = `0 0 14px ${color}, 0 0 4px #FFFFFF`;
+              dot.style.pointerEvents = 'none';
+              dot.style.zIndex = '70';
+              dot.style.transform = 'translate(-50%, -50%) scale(1)';
+              dot.style.transition = `transform ${duration}ms cubic-bezier(0.12, 0.85, 0.25, 1), opacity ${duration}ms ease-out`;
+
+              document.body.appendChild(dot);
+
+              requestAnimationFrame(() => {
+                dot.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.15)`;
+                dot.style.opacity = '0';
+              });
+
+              setTimeout(() => dot.remove(), duration + 80);
+            }
+          }, burstIdx * 170);
+        });
+      }
+
+      treeYesBtn?.addEventListener('click', () => {
+        noClicks = 0;
+        giftsUnlocked = true;
+        syncGiftLockState();
+        document.getElementById('tree-question-box')?.classList.add('is-accepted');
+        if (treeQuestionReply) {
+          treeQuestionReply.textContent = 'You just made my whole year — here is to us, together.';
+        }
+        if (giftRevealText) {
+          giftRevealText.textContent = 'Gifts unlocked! Click any of the 5 hanging gifts to open a surprise.';
+        }
+        if (treeNoBtn) {
+          treeNoBtn.style.transform = 'scale(1)';
+        }
+        triggerBravoAndFireworks();
+        triggerYesCelebration();
+        showToast('Happy New Year, together');
+      });
+
+      treeNoBtn?.addEventListener('click', () => {
+        const message = noNudges[noClicks % noNudges.length];
+        noClicks += 1;
+        if (treeQuestionReply) {
+          treeQuestionReply.textContent = message;
+        }
+        if (treeYesBtn) {
+          const yesScale = Math.min(1.24, 1 + noClicks * 0.05);
+          treeYesBtn.style.transform = `scale(${yesScale})`;
+        }
+        if (treeNoBtn) {
+          const noScale = Math.max(0.72, 1 - noClicks * 0.06);
+          treeNoBtn.style.transform = `scale(${noScale})`;
+        }
+      });
+
+      function unlockGift5() {
+        const entered = (gift5Input?.value || '').trim();
+        if (!entered) {
+          if (gift5Status) gift5Status.textContent = 'Please enter the password.';
+          return;
+        }
+        if (entered.toUpperCase() === GIFT5_PASSCODE) {
+          if (gift5Status) gift5Status.textContent = 'Unlocked — waiting for you in person.';
+          if (giftRevealText) {
+            giftRevealText.textContent = 'To see the gift and take it, you must come to me so I can see you.';
+          }
+          showToast('Gift 5 unlocked');
+        } else {
+          if (gift5Status) gift5Status.textContent = 'Incorrect password. Try again.';
+        }
+      }
+
+      gift5UnlockBtn?.addEventListener('click', unlockGift5);
+      gift5Input?.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          unlockGift5();
+        }
+      });
+
+      giftButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!giftsUnlocked) {
+            if (giftRevealText) {
+              giftRevealText.textContent = 'Please answer "Yes" to the question above first to unlock the gifts.';
+            }
+            showToast('Choose Yes above to unlock the gifts');
+            return;
+          }
+
+          const idx = Number(btn.getAttribute('data-gift-index'));
+          const message = giftMessages[idx] ?? '';
+          giftButtons.forEach((b) => b.classList.remove('ring-2', 'ring-[#D8B48A]', 'rounded-xl'));
+          btn.classList.add('is-opened', 'ring-2', 'ring-[#D8B48A]', 'rounded-xl');
+
+          if (idx === 4) {
+            gift5Panel?.classList.remove('hidden');
+            if (gift5Status) gift5Status.textContent = '';
+            if (giftRevealText) {
+              giftRevealText.textContent = 'To see the gift and take it, you must come to me so I can see you.';
+            }
+            gift5Input?.focus();
+            return;
+          }
+
+          gift5Panel?.classList.add('hidden');
+          if (giftRevealText) {
+            giftRevealText.textContent = message;
+          }
+        });
+      });
+
+      loadMemories();
+      renderMemories();
+      loadPhotosFromDb().then((photos) => {
+        let updated = false;
+        Object.keys(photos).forEach((key) => {
+          const idx = Number(key);
+          if (Number.isInteger(idx) && memoryState[idx] && typeof photos[key] === 'string' && photos[key]) {
+            memoryState[idx].imgSrc = photos[key];
+            updated = true;
+          }
+        });
+        if (updated) renderMemories();
+      });
+      syncEnvelopeGate();
+      syncGiftLockState();
+
+      // Site entry password gate ("love")
+      const siteGateOverlay = document.getElementById('site-gate-overlay');
+      const siteGateCard = document.getElementById('site-gate-card');
+      const siteGateForm = document.getElementById('site-gate-form');
+      const siteGateInput = document.getElementById('site-gate-input');
+      const siteGateError = document.getElementById('site-gate-error');
+      const SITE_PASSCODE = 'love';
+
+      if (siteGateOverlay) {
+        document.body.classList.add('overflow-hidden');
+        setTimeout(() => siteGateInput?.focus(), 120);
+      }
+
+      siteGateForm?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const value = (siteGateInput?.value || '').trim().toLowerCase();
+        if (value === SITE_PASSCODE) {
+          if (siteGateError) siteGateError.textContent = '';
+          siteGateOverlay?.classList.add('is-unlocked');
+          document.body.classList.remove('overflow-hidden');
+          triggerBravoAndFireworks();
+          showToast('Welcome, Yasmine');
+          setTimeout(() => siteGateOverlay?.remove(), 750);
+        } else {
+          if (siteGateError) siteGateError.textContent = 'Incorrect password. Try again.';
+          siteGateCard?.classList.remove('gate-shake');
+          void siteGateCard?.offsetWidth;
+          siteGateCard?.classList.add('gate-shake');
+          if (siteGateInput) {
+            siteGateInput.value = '';
+            siteGateInput.focus();
+          }
+        }
+      });
+
+      // Live New Year countdown
+      const cdDays = document.getElementById('cd-days');
+      const cdHours = document.getElementById('cd-hours');
+      const cdMinutes = document.getElementById('cd-minutes');
+      const cdSeconds = document.getElementById('cd-seconds');
+
+      function updateNewYearCountdown() {
+        const now = new Date();
+        const nextYear = now.getFullYear() + 1;
+        const target = new Date(nextYear, 0, 1, 0, 0, 0, 0).getTime();
+        const diff = Math.max(0, target - now.getTime());
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+
+        if (cdDays) cdDays.textContent = String(days).padStart(2, '0');
+        if (cdHours) cdHours.textContent = String(hours).padStart(2, '0');
+        if (cdMinutes) cdMinutes.textContent = String(minutes).padStart(2, '0');
+        if (cdSeconds) cdSeconds.textContent = String(seconds).padStart(2, '0');
+      }
+
+      updateNewYearCountdown();
+      setInterval(updateNewYearCountdown, 1000);
+
+      window.addEventListener('load', populateAmbientMotion);
+      window.addEventListener('resize', () => {
+        clearTimeout(window.__petalResizeTimer);
+        window.__petalResizeTimer = setTimeout(populateAmbientMotion, 250);
+      });
+    })();
+  </script>
+</body>
+</html>
